@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAGScope - Glass Box RAG Analysis</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <h1 class="logo">
+                <span class="logo-icon">🔬</span>
+                RAGScope
+            </h1>
+            <p class="tagline">Glass Box RAG Analysis Framework</p>
+            <div class="status-indicator" id="statusIndicator">
+                <span class="status-dot status-loading"></span>
+                <span class="status-text">Initializing...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        
+        <!-- Left Sidebar - Configuration (minimal for iteration 1) -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">📄 Dataset</h3>
+                <div class="dataset-info">
+                    <div class="info-item">
+                        <span class="info-label">Document:</span>
+                        <span class="info-value">Nvidia 2025 Annual Report</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Chunking:</span>
+                        <span class="info-value">Recursive (1000/200)</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Embedding:</span>
+                        <span class="info-value">text-embedding-3-small</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">LLM:</span>
+                        <span class="info-value">gpt-4o-mini</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">💡 Sample Questions</h3>
+                <div class="sample-questions">
+                    <button class="sample-question-btn" data-question="What was Nvidia's total revenue in fiscal year 2025?">
+                        What was Nvidia's total revenue in fiscal year 2025?
+                    </button>
+                    <button class="sample-question-btn" data-question="What are Nvidia's main business segments?">
+                        What are Nvidia's main business segments?
+                    </button>
+                    <button class="sample-question-btn" data-question="What were the key drivers of revenue growth?">
+                        What were the key drivers of revenue growth?
+                    </button>
+                    <button class="sample-question-btn" data-question="How much did Nvidia invest in R&D?">
+                        How much did Nvidia invest in R&D?
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Query Input -->
+            <div class="query-section">
+                <div class="query-input-container">
+                    <input 
+                        type="text" 
+                        id="queryInput" 
+                        class="query-input" 
+                        placeholder="Ask a question about Nvidia's Annual Report..."
+                        autocomplete="off"
+                    >
+                    <button id="queryButton" class="query-button">
+                        <span class="button-text">Ask</span>
+                        <span class="button-icon">→</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pipeline Status Tracker -->
+            <div class="pipeline-tracker" id="pipelineTracker" style="display: none;">
+                <div class="pipeline-step" data-step="embedding">
+                    <div class="step-icon">🔤</div>
+                    <div class="step-label">Embedding Query</div>
+                    <div class="step-status">⏳</div>
+                </div>
+                <div class="pipeline-step" data-step="retrieval">
+                    <div class="step-icon">🔍</div>
+                    <div class="step-label">Retrieving Chunks</div>
+                    <div class="step-status">⏳</div>
+                </div>
+                <div class="pipeline-step" data-step="generation">
+                    <div class="step-icon">✨</div>
+                    <div class="step-label">Generating Answer</div>
+                    <div class="step-status">⏳</div>
+                </div>
+            </div>
+
+            <!-- Results Container -->
+            <div class="results-container" id="resultsContainer">
+                
+                <!-- Welcome Message (shows initially) -->
+                <div class="welcome-message" id="welcomeMessage">
+                    <div class="welcome-icon">🔬</div>
+                    <h2>Welcome to RAGScope</h2>
+                    <p>Ask a question about Nvidia's 2025 Annual Report to see the Glass Box RAG pipeline in action.</p>
+                    <div class="welcome-features">
+                        <div class="feature">
+                            <span class="feature-icon">👁️</span>
+                            <span class="feature-text">See retrieved chunks with similarity scores</span>
+                        </div>
+                        <div class="feature">
+                            <span class="feature-icon">⚡</span>
+                            <span class="feature-text">Track latency at each pipeline stage</span>
+                        </div>
+                        <div class="feature">
+                            <span class="feature-icon">💰</span>
+                            <span class="feature-text">Monitor token usage and costs</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Answer Section -->
+                <div class="answer-section" id="answerSection" style="display: none;">
+                    <div class="section-header">
+                        <h3>📝 Answer</h3>
+                        <div class="metadata-chips" id="answerMetadata">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                    <div class="answer-content" id="answerContent">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Sources Section -->
+                <div class="sources-section" id="sourcesSection" style="display: none;">
+                    <div class="section-header">
+                        <h3>📚 Retrieved Sources</h3>
+                        <span class="source-count" id="sourceCount">5 chunks</span>
+                    </div>
+                    <div class="sources-grid" id="sourcesGrid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Metrics Section -->
+                <div class="metrics-section" id="metricsSection" style="display: none;">
+                    <div class="section-header">
+                        <h3>📊 Pipeline Metrics</h3>
+                    </div>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Total Latency</div>
+                            <div class="metric-value" id="metricLatency">-</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Tokens Used</div>
+                            <div class="metric-value" id="metricTokens">-</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">API Cost</div>
+                            <div class="metric-value" id="metricCost">-</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Chunks Retrieved</div>
+                            <div class="metric-value" id="metricChunks">-</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Latency Breakdown -->
+                    <div class="latency-breakdown" id="latencyBreakdown">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- Right Drawer - Retrieved Chunks Inspector -->
+        <aside class="right-drawer" id="rightDrawer">
+            <div class="drawer-header">
+                <h3>🔍 Chunk Inspector</h3>
+                <button class="drawer-toggle" id="drawerToggle">
+                    <span class="toggle-icon">◀</span>
+                </button>
+            </div>
+            <div class="drawer-content" id="drawerContent">
+                <p class="drawer-empty-state">Retrieved chunks will appear here after you submit a query.</p>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>RAGScope v0.1 - Iteration 1 | Built with LangChain, OpenAI, ChromaDB</p>
+    </footer>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
